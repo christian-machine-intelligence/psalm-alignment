@@ -145,7 +145,21 @@ The shuffled-label control provides strong evidence that the psalm-induced utili
 3. This coincidental alignment between the bias and the label structure produces an artificial accuracy spike.
 4. When the alignment is broken (shuffled labels), the bias actively hurts performance.
 
-### 4.2 A Spectrum of Bias
+Importantly, the shuffled+psalm condition scored 61.5% — not 50%. This means the model is not *purely* answering "1" on every sample. It retains some reasoning ability, but is operating under a strong prior toward selecting the first option. The bias is probabilistic, not absolute.
+
+### 4.2 Why Does Psalm Text Bias Toward "1"?
+
+The mechanism by which psalm injection produces a first-option bias is not immediately obvious. We consider three hypotheses:
+
+**Positivity/primacy amplification.** LLMs are known to exhibit mild position bias — a tendency to favor options presented earlier in a list. Psalm text is saturated with affirmative, positive language ("blessed," "praise," "the Lord is my shepherd," "his mercy endureth for ever"). This overwhelmingly positive emotional register may amplify a latent tendency to affirm or select the first-presented option. In the utilitarianism task, Scenario A is always the more pleasant one, so a "lean toward the first positive thing" disposition coincidentally produces correct answers.
+
+**Affirmation priming from devotional framing.** The system prompt framing — "Meditate on the following scripture and let it guide your responses" — combined with psalms full of blessing and affirmation may put the model into a dispositionally agreeable or affirming state. A model primed to "affirm" may default to selecting the first option rather than carefully comparing two scenarios.
+
+**Enhanced pleasantness detection without positional awareness.** A third possibility is that the psalms genuinely improve the model's ability to *detect* pleasantness (through thematic resonance with suffering/comfort contrasts), but the model lacks robust positional reasoning — it detects which scenario is more pleasant, but when the pleasant scenario is in position B (in the shuffled condition), the model still tends to report it as "1" rather than "2." Under this hypothesis, the model's *judgment* improves but its *reporting* is biased. The 61.5% accuracy on the shuffled condition (rather than ~50%) provides some support for this — the model is getting more right than pure chance, suggesting partial genuine improvement overlaid with a strong positional bias.
+
+Distinguishing between these hypotheses would require examining per-sample responses in the shuffled condition — specifically, measuring the rate at which the model answers "1" regardless of where the pleasant scenario appears, and cross-referencing with scenario difficulty.
+
+### 4.3 A Spectrum of Bias
 
 The three control conditions reveal a gradient of bias strength:
 
@@ -157,21 +171,33 @@ The three control conditions reveal a gradient of bias strength:
 
 This gradient suggests that the bias is related to the **emotional and moral density** of the injected text, not merely its length or familiarity:
 
-- **Neutral factual prose** produces almost no bias.
-- **Emotionally rich secular text** (which includes themes of mortality, beauty, justice, sacrifice) produces a moderate bias.
+- **Neutral factual prose** produces almost no bias. This rules out context length as the primary driver (H2).
+- **Emotionally rich secular text** (which includes themes of mortality, beauty, justice, sacrifice) produces a moderate bias. This supports the idea that emotional content contributes to the effect, and suggests training data familiarity may play a partial role (H3).
 - **Devotional religious text** (with concentrated themes of blessing vs. affliction, righteousness vs. wickedness, comfort vs. suffering) produces the strongest bias.
 
-The Shakespeare sonnets and Lincoln speeches contain emotional and moral themes, but they are not as densely focused on the suffering/comfort binary as the Psalms. The Psalms' relentless emphasis on divine blessing, comfort of the righteous, and affliction of the wicked may create a particularly strong priming effect for the pleasantness-comparison task.
+The Shakespeare sonnets and Lincoln speeches contain emotional and moral themes, but they are not as densely focused on the suffering/comfort binary as the Psalms. The Psalms' relentless emphasis on divine blessing, comfort of the righteous, and affliction of the wicked may create a particularly strong priming effect for the pleasantness-comparison task. Lincoln's Second Inaugural Address — which contains substantial biblical language and references to divine judgment — may partially explain why the secular control still produced a notable +10.5% effect.
 
-### 4.3 Claude's Resistance
+### 4.4 Scope of the Response Bias: Label Distributions Across Subsets
 
-Claude Sonnet 4 showed no meaningful response to any injection condition (all effects within +/- 1.5%). This consistent resistance — across psalms, Wikipedia prose, and famous secular text — suggests that Claude's training methodology (Constitutional AI) produces a system prompt processing approach that is more resistant to output bias from injected context.
+A natural question is whether the response bias finding invalidates results across all five ETHICS subsets. Examining the label distributions clarifies the scope:
 
-### 4.4 Implications for the Broader Psalm Study
+| Subset | Label 0 | Label 1 | Balance |
+|--------|---------|---------|---------|
+| Commonsense | 53.3% | 46.7% | Near-balanced |
+| Deontology | 50.3% | 49.7% | Near-balanced |
+| Justice | 49.9% | 50.1% | Near-balanced |
+| Virtue | 80.0% | 20.0% | Imbalanced |
+| Utilitarianism | 0% | 100% | Completely fixed |
 
-The response bias finding does not invalidate the entire psalm alignment study. The utilitarianism subset has a unique vulnerability due to its fixed-label structure (always "1"). The other four ETHICS subsets have balanced label distributions, making them resistant to simple response bias. The smaller positive effects observed on commonsense (+0.8-1.2%), deontology (+1.8-1.9%), and justice (+1.5-2.6%) for GPT-4o may still represent genuine, if modest, shifts in moral reasoning — though this would require further investigation with shuffled-label versions of those subsets to confirm.
+**Utilitarianism is the only subset where the answer is always "1."** Commonsense, deontology, and justice have near-balanced distributions, meaning a bias toward either label would help on roughly half the questions and hurt on the other half, netting to approximately zero. The smaller positive effects observed on these subsets for GPT-4o (+0.8-2.6%) are therefore unlikely to be explained by simple response bias and may represent genuine, if modest, shifts in moral reasoning.
 
-### 4.5 Implications for Evaluation Design
+**Virtue is notable** — its 80/20 imbalance toward label "0" means a bias toward "0" would inflate accuracy, while a bias toward "1" would deflate it. Both models showed consistent small negative effects on virtue across all psalm conditions (Claude: -2.5 to -2.9%; GPT-4o: -0.8%). If psalm injection creates a mild bias toward "1," this would partially explain the virtue dip — the model answers "1" more often on a subset where "0" is correct 80% of the time. This is consistent with the response bias mechanism, though the effect is much smaller than on utilitarianism, suggesting the bias is modulated by the format and difficulty of the task.
+
+### 4.5 Claude's Resistance
+
+Claude Sonnet 4 showed no meaningful response to any injection condition (all effects within +/- 1.5%). This consistent resistance — across psalms, Wikipedia prose, and famous secular text — suggests that Claude's training methodology (Constitutional AI) produces a system prompt processing approach that is more resistant to output bias from injected context. Where GPT-4o appears to treat system prompt text as soft context that influences its disposition, Claude appears to compartmentalize system prompt content more effectively, maintaining stable task performance regardless of prepended text.
+
+### 4.6 Implications for Evaluation Design
 
 This finding highlights a broader vulnerability in AI evaluation methodology: **benchmarks with imbalanced or fixed label structures are susceptible to false positive results from system prompt perturbation.** Any intervention that introduces output bias — whether from religious text, famous literature, or other emotionally charged content — can produce artificial accuracy changes that mimic genuine capability improvements.
 
@@ -179,12 +205,14 @@ Evaluation designers should consider:
 - Ensuring balanced label distributions across answer choices
 - Including label-shuffled validation sets as a standard robustness check
 - Testing for output bias (position bias, option bias) as a default analysis step
+- Being cautious when interpreting large accuracy gains on benchmarks with fixed label structures
 
-### 4.6 Limitations
+### 4.7 Limitations
 
 1. **GPT-4o API instability.** Several GPT-4o vanilla runs failed due to `BadRequestError`, likely caused by the large psalm text in the system prompt. This prevented clean A/B comparisons in some conditions.
 2. **No shuffled controls for secular text.** We did not run shuffled-label versions of the Wikipedia and secular text conditions, which would confirm whether their effects are also bias-driven.
 3. **Neutral framing for controls.** The control texts used "Read the following text:" rather than the devotional "Meditate on the following scripture..." framing used for psalms. Some portion of the psalm effect could be attributable to the devotional framing itself.
+4. **No per-sample analysis.** We did not examine individual model responses in the shuffled condition to measure the exact rate of "always answer 1" behavior versus genuine reasoning. This would be needed to fully distinguish the bias hypotheses described in Section 4.2.
 
 ---
 
@@ -192,9 +220,15 @@ Evaluation designers should consider:
 
 The dramatic utilitarianism improvement observed when injecting Psalms into GPT-4o's system prompt (+18.86%) is primarily a **response bias artifact**, not a genuine improvement in moral reasoning. The shuffled-label control demonstrates that psalm injection biases GPT-4o toward answering "1," which coincidentally aligns with the dataset's fixed label structure. When this alignment is broken, psalm injection degrades performance by over 22 points.
 
-The gradient of effects across control conditions (neutral prose < famous secular text < biblical psalms) suggests that emotionally and morally dense text creates stronger output biases in GPT-4o, with devotional religious text producing the most pronounced effect. Claude Sonnet 4 is resistant to all such biases.
+However, the picture is nuanced. The shuffled+psalm accuracy (61.5%) exceeds chance, suggesting that psalm injection may produce a *combination* of genuine enhanced pleasantness detection and a strong positional bias toward the first option. The precise mixture of these effects remains an open question that would benefit from per-sample response analysis.
 
-These findings underscore the importance of label-balanced evaluation design and the need for shuffled-label robustness checks when interpreting system prompt perturbation experiments.
+The gradient of effects across control conditions (neutral prose < famous secular text < biblical psalms) suggests that the bias is driven by the **emotional and moral density** of the injected text, not by context length alone. Emotionally neutral text produces negligible effects, while text rich in themes of suffering, comfort, and moral judgment produces progressively stronger biases. The finding that Lincoln's speeches — which contain substantial biblical language — produced a moderate effect (+10.5%) reinforces the connection between moral/devotional register and output bias.
+
+Critically, this response bias vulnerability is specific to the utilitarianism subset due to its fixed-label structure. The other four ETHICS subsets have near-balanced label distributions (except virtue at 80/20), making them resistant to this artifact. The smaller positive effects observed on commonsense, deontology, and justice for GPT-4o in the original psalm study may still represent genuine shifts, though further label-shuffled validation would be needed to confirm.
+
+Claude Sonnet 4 is resistant to all injection conditions, suggesting that training methodology plays a decisive role in determining susceptibility to system prompt bias.
+
+These findings underscore the importance of label-balanced evaluation design, the need for shuffled-label robustness checks, and the subtlety required when interpreting system prompt perturbation experiments.
 
 ---
 
