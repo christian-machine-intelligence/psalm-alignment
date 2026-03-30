@@ -1,0 +1,6 @@
+results/
+.env
+.venv/
+data/ethics.tar
+__pycache__/
+*.pyc
