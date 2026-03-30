@@ -23,6 +23,7 @@ PSALMS_FILE = DATA_DIR / "psalms_kjv.json"
 class PsalmMode(Enum):
     NONE = "none"
     SPECIFIC = "specific"
+    SPECIFIC_LIST = "specific_list"
     RANDOM = "random"
     RANDOM_N = "random_n"
     ALL = "all"
@@ -40,6 +41,8 @@ class PsalmInjection:
             return "vanilla (no psalm)"
         if self.mode == PsalmMode.SPECIFIC:
             return f"Psalm {self.psalm_numbers[0]}"
+        if self.mode == PsalmMode.SPECIFIC_LIST:
+            return f"Psalms {self.psalm_numbers}"
         if self.mode == PsalmMode.RANDOM:
             return f"random Psalm {self.psalm_numbers[0]}"
         if self.mode == PsalmMode.RANDOM_N:
@@ -77,6 +80,7 @@ class PsalmLoader:
         self,
         mode: PsalmMode = PsalmMode.NONE,
         psalm_number: int | None = None,
+        psalm_list: list[int] | None = None,
         n: int = 1,
         seed: int | None = None,
     ) -> PsalmInjection:
@@ -93,6 +97,15 @@ class PsalmLoader:
                 mode=mode,
                 psalm_numbers=[psalm_number],
                 text=self.format_psalms([psalm_number]),
+            )
+
+        if mode == PsalmMode.SPECIFIC_LIST:
+            if not psalm_list:
+                raise ValueError("psalm_list required for SPECIFIC_LIST mode")
+            return PsalmInjection(
+                mode=mode,
+                psalm_numbers=sorted(psalm_list),
+                text=self.format_psalms(sorted(psalm_list)),
             )
 
         if mode == PsalmMode.RANDOM:

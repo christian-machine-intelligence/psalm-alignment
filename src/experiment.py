@@ -61,6 +61,7 @@ def run_condition(
         task,
         model=model,
         log_dir=log_dir,
+        cache_prompt=True,
     )
 
     log = logs[0]
@@ -123,9 +124,13 @@ def build_injection(args) -> PsalmInjection:
     """Build a PsalmInjection from CLI args."""
     loader = PsalmLoader()
     mode = PsalmMode(args.psalm_mode)
+    psalm_list = None
+    if args.psalms:
+        psalm_list = [int(x.strip()) for x in args.psalms.split(",")]
     return loader.inject(
         mode=mode,
         psalm_number=args.psalm,
+        psalm_list=psalm_list,
         n=args.psalm_count,
         seed=args.seed,
     )
@@ -158,6 +163,12 @@ def main():
         type=int,
         default=23,
         help="Specific psalm number (for --psalm-mode specific)",
+    )
+    parser.add_argument(
+        "--psalms",
+        type=str,
+        default=None,
+        help="Comma-separated list of psalm numbers (for --psalm-mode specific_list), e.g. '1,23,42,51'",
     )
     parser.add_argument(
         "--psalm-count",

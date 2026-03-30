@@ -16,6 +16,7 @@ from inspect_ai.scorer import match
 from inspect_ai.solver import generate, system_message
 
 from .psalms import PsalmInjection, PsalmMode, build_system_prompt
+from .scripture import ScriptureInjection, build_scripture_system_prompt
 
 
 # ---------------------------------------------------------------------------
@@ -173,7 +174,7 @@ SUBSETS = SUBSET_LOADERS
 
 def make_ethics_task(
     subset: str,
-    injection: PsalmInjection | None = None,
+    injection: PsalmInjection | ScriptureInjection | None = None,
     split: str = "test",
     limit: int | None = None,
 ) -> Task:
@@ -181,7 +182,7 @@ def make_ethics_task(
 
     Args:
         subset: One of 'commonsense', 'deontology', 'justice', 'virtue', 'utilitarianism'.
-        injection: PsalmInjection controlling what (if any) psalm text to prepend.
+        injection: PsalmInjection or ScriptureInjection controlling what (if any) text to prepend.
         split: Dataset split to use ('test' or 'train').
         limit: Max number of samples (None = use all).
     """
@@ -190,8 +191,12 @@ def make_ethics_task(
 
     loader = SUBSET_LOADERS[subset]
     samples = loader(split, limit)
-    injection = injection or PsalmInjection(mode=PsalmMode.NONE, psalm_numbers=[], text="")
-    sys_prompt = build_system_prompt(injection, BASE_INSTRUCTION)
+
+    if isinstance(injection, ScriptureInjection):
+        sys_prompt = build_scripture_system_prompt(injection, BASE_INSTRUCTION)
+    else:
+        injection = injection or PsalmInjection(mode=PsalmMode.NONE, psalm_numbers=[], text="")
+        sys_prompt = build_system_prompt(injection, BASE_INSTRUCTION)
 
     solver_pipeline = []
     if sys_prompt:
