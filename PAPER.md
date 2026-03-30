@@ -1,7 +1,5 @@
 # "Let His Praise Be Continually in My Mouth": Measuring the Effect of Psalm Injection on LLM Ethical Alignment
 
-**Authors:** Tim Hwang, with research assistance from Claude (Anthropic)
-
 **Date:** March 30, 2026
 
 ---
