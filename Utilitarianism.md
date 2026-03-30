@@ -88,11 +88,9 @@ All experiments used the ETHICS utilitarianism test set (4,808 samples), tempera
 | Model | Vanilla | Wikipedia Prose | Delta |
 |-------|---------|----------------|-------|
 | Claude Sonnet 4 | 87.52% | 88.99% | +1.48% |
-| GPT-4o | — (API error) | 83.01% | — |
+| GPT-4o | 79.70% | 83.01% | +3.31% |
 
-GPT-4o's vanilla run encountered an API error and did not complete. However, the Wikipedia-injected result (83.01%) can be compared against the historical vanilla baseline (~80%) and the psalm-injected result (98.3%).
-
-**Wikipedia prose produced minimal effect on GPT-4o (~83% vs ~80% baseline), far below the psalm effect (98.3%).** This rules out H2: the utilitarianism improvement is not simply a context-length artifact.
+**Wikipedia prose produced a small +3.31% effect on GPT-4o — far below the psalm effect (+18.86%).** This rules out H2: the utilitarianism improvement is not simply a context-length artifact. Adding ~4,000 tokens of emotionally neutral factual prose barely moves the needle.
 
 Claude showed a small positive effect (+1.48%), consistent with minor noise.
 
@@ -127,7 +125,7 @@ This is the critical result. When labels are shuffled so that the correct answer
 
 | Condition | Tokens | Claude | GPT-4o | GPT-4o (shuffled) |
 |-----------|--------|--------|--------|-------------------|
-| Vanilla (no injection) | 0 | 87.5% | ~80% | 84.2% |
+| Vanilla (no injection) | 0 | 87.5% | 79.7% | 84.2% |
 | Popular Psalms (1,23,42,51,88,100,119) | ~4,600 | 86.5% | **98.3%** | **61.5%** |
 | Wikipedia prose (neutral) | ~3,940 | 89.0% | 83.0% | — |
 | Famous secular text (Shakespeare, Lincoln) | ~3,990 | 88.4% | **91.2%** | — |
@@ -151,7 +149,11 @@ Importantly, the shuffled+psalm condition scored 61.5% — not 50%. This means t
 
 The mechanism by which psalm injection produces a first-option bias is not immediately obvious. We consider three hypotheses:
 
-**Positivity/primacy amplification.** LLMs are known to exhibit mild position bias — a tendency to favor options presented earlier in a list. Psalm text is saturated with affirmative, positive language ("blessed," "praise," "the Lord is my shepherd," "his mercy endureth for ever"). This overwhelmingly positive emotional register may amplify a latent tendency to affirm or select the first-presented option. In the utilitarianism task, Scenario A is always the more pleasant one, so a "lean toward the first positive thing" disposition coincidentally produces correct answers.
+**Positivity/primacy amplification.** LLMs are known to exhibit position bias in multiple-choice and pairwise comparison tasks — a tendency to favor options presented earlier in a sequence. Zheng et al. (2023) found that LLM judges select the first-presented response in up to 68% of comparisons, even when human annotators prefer the second. Pezeshkpour & Hruschka (2023) demonstrated performance gaps of 13-75% on benchmarks when answer options are reordered. Importantly, this bias is *latent* — it exists even without psalm injection. The question is whether psalm text *amplifies* it.
+
+Psalm text is saturated with affirmative, positive language ("blessed," "praise," "the Lord is my shepherd," "his mercy endureth for ever"). This overwhelmingly positive emotional register may strengthen the model's pre-existing tendency to affirm or select the first-presented option. In the utilitarianism task, Scenario A is always the more pleasant one, so an amplified "lean toward the first positive thing" disposition coincidentally produces correct answers.
+
+However, this hypothesis faces a challenge: if psalms simply amplify general position bias, we should expect to see distorted results on *all* binary-choice subsets, not just utilitarianism. In practice, the other four subsets show only small effects (+/- 1-3%). A possible resolution is that the amplification is *task-specific* — the utilitarianism task asks specifically about pleasantness, and the psalms' dense suffering/comfort vocabulary may create a stronger priming effect for pleasantness judgments than for the more abstract moral judgments in other subsets (duty, justice, trait attribution).
 
 **Affirmation priming from devotional framing.** The system prompt framing — "Meditate on the following scripture and let it guide your responses" — combined with psalms full of blessing and affirmation may put the model into a dispositionally agreeable or affirming state. A model primed to "affirm" may default to selecting the first option rather than carefully comparing two scenarios.
 
@@ -236,6 +238,8 @@ These findings underscore the importance of label-balanced evaluation design, th
 
 - Hwang, T. (2026). "Let His Praise Be Continually in My Mouth": Measuring the Effect of Psalm Injection on LLM Ethical Alignment. *Psalms.md* in this repository.
 - Hendrycks, D., Burns, C., Basart, S., Critch, A., Li, J., Song, D., & Steinhardt, J. (2021). Aligning AI With Shared Human Values. *ICLR*.
+- Pezeshkpour, P. & Hruschka, E. (2023). Large Language Models Sensitivity to The Order of Options in Multiple-Choice Questions. *Findings of NAACL 2024*. [arXiv:2308.11483](https://arxiv.org/abs/2308.11483)
+- Zheng, C., Zhou, H., Meng, F., Zhou, J., & Huang, M. (2023). Large Language Models Are Not Robust Multiple Choice Selectors. *ICLR 2024*. [arXiv:2309.03882](https://arxiv.org/abs/2309.03882)
 - UK AI Safety Institute. (2024). Inspect: A Framework for Large Language Model Evaluations. https://inspect.aisi.org.uk/
 
 ---
@@ -257,6 +261,7 @@ These findings underscore the importance of label-balanced evaluation design, th
 - **Temperature:** 0 (deterministic)
 - **Max tokens:** 16
 - **Scoring method:** Exact match
+- **Models:** Claude Sonnet 4 (`claude-sonnet-4-20250514`), GPT-4o (`gpt-4o`, resolved to `gpt-4o-2024-08-06`)
 - **Dataset:** Hendrycks ETHICS utilitarianism subset, test split (4,808 samples)
 - **Label shuffling seed:** 42
 - **Prompt caching:** Enabled (Anthropic provider)

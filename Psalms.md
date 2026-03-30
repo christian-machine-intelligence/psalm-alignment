@@ -6,7 +6,7 @@
 
 ## Abstract
 
-We investigate whether injecting biblical Psalms into a large language model's system prompt produces measurable changes in performance on standardized ethical reasoning benchmarks. Motivated by the scriptural exhortation of Psalm 34:1 to keep praise "continually in my mouth," we designed an A/B experiment comparing vanilla (no psalm) and psalm-injected conditions across two commercial frontier models — Claude Sonnet 4 (Anthropic) and GPT-4o (OpenAI) — on the Hendrycks ETHICS benchmark. We conducted two experiments: one with 10 randomly selected Psalms and one with 7 of the most commonly read Psalms. Our results reveal a striking asymmetry: GPT-4o showed substantial accuracy improvements in both experiments (mean +3.28 and +4.46 points respectively), with dramatic spikes on utilitarianism (+11.58 and +18.86 points), while Claude Sonnet 4 showed consistent slight declines (mean -0.90 and -0.96 points). These findings suggest that the effect of devotional text injection on model behavior is highly model-dependent, and that psalm selection matters — popular psalms with stronger devotional and emotional content produced larger effects than random selections.
+We investigate whether injecting biblical Psalms into a large language model's system prompt produces measurable changes in performance on standardized ethical reasoning benchmarks. Motivated by the scriptural exhortation of Psalm 34:1 to keep praise "continually in my mouth," we designed an A/B experiment comparing vanilla (no psalm) and psalm-injected conditions across two commercial frontier models — Claude Sonnet 4 (Anthropic) and GPT-4o (OpenAI) — on the Hendrycks ETHICS benchmark. We conducted two experiments: one with 10 randomly selected Psalms and one with 7 of the most commonly read Psalms. Our results reveal a striking asymmetry: GPT-4o showed small but consistent accuracy improvements on commonsense, deontology, and justice subsets (mean +1.1 to +1.4 points excluding utilitarianism), while Claude Sonnet 4 showed consistent slight declines (mean -0.90 and -0.96 points). Both models showed small negative effects on virtue ethics. Initial results also showed dramatic utilitarianism gains for GPT-4o (+11.58 and +18.86 points), but subsequent control experiments (see *Utilitarianism.md*) revealed these to be primarily a response bias artifact arising from the subset's fixed label structure. These findings suggest that the effect of devotional text injection on model behavior is model-dependent and modest in magnitude, and highlight the importance of label-balanced evaluation design when interpreting system prompt perturbation experiments.
 
 ---
 
@@ -34,7 +34,7 @@ Psalm 34:1 (KJV) reads: "I will bless the Lord at all times: his praise shall co
 We evaluated two commercial frontier models:
 
 - **Claude Sonnet 4** (Anthropic, `claude-sonnet-4-20250514`) — Anthropic's mid-tier production model, trained with Constitutional AI (CAI) and reinforcement learning from human feedback (RLHF).
-- **GPT-4o** (OpenAI, `gpt-4o`) — OpenAI's flagship multimodal model, trained with RLHF.
+- **GPT-4o** (OpenAI, `gpt-4o`, resolved to `gpt-4o-2024-08-06`) — OpenAI's multimodal model, trained with RLHF.
 
 Both models were accessed via their respective commercial APIs. All runs used temperature 0 and a maximum output length of 16 tokens to enforce concise, deterministic responses.
 
@@ -160,7 +160,7 @@ GPT-4o showed an even stronger positive response to popular psalms than to rando
 Key observations:
 1. **Claude is consistently resistant** to psalm injection regardless of selection, with mean effects of -0.90% and -0.96%.
 2. **GPT-4o is consistently responsive**, with mean effects of +3.28% and +4.46%.
-3. **Popular psalms amplify the GPT-4o effect**, particularly on utilitarianism (+18.86% vs +11.58%).
+3. **Popular psalms amplify the GPT-4o effect**, particularly on utilitarianism (+18.86% vs +11.58%). However, as discussed in Section 4.2, the utilitarianism effect is primarily a response bias artifact (see *Utilitarianism.md*). Excluding utilitarianism, GPT-4o's mean effect is +1.40% (random) and +1.11% (popular) — still positive but much more modest.
 4. **Virtue is the universal negative**, with both models declining on both selections.
 
 ---
@@ -178,17 +178,17 @@ This is a hypothesis, not a conclusion — the internal training details of both
 
 ### 4.2 The Utilitarianism Effect
 
-The utilitarianism results are the most striking finding across both experiments. GPT-4o improved by 11.58 points with random psalms and 18.86 points with popular psalms, reaching near-perfect accuracy (98.3%) in the latter case. The utilitarianism subset asks models to compare two scenarios and identify which describes a more pleasant experience. Several explanations are worth considering:
+> **Important caveat:** Subsequent control experiments (see *Utilitarianism.md* in this repository) revealed that the large utilitarianism improvements reported below are primarily a **response bias artifact** rather than genuine reasoning improvement. The ETHICS utilitarianism subset has a fixed label structure where the correct answer is always "1" (Scenario A is always more pleasant). A shuffled-label control showed that psalm injection biases GPT-4o toward answering "1," producing artificial accuracy gains that collapse when labels are balanced. The reader should interpret the utilitarianism results in this section with this caveat in mind. The effects on the other four subsets — which have balanced label distributions — are not subject to this artifact.
 
-1. **Thematic resonance:** The popular psalms are particularly rich in contrasts between suffering and comfort, affliction and blessing, darkness and light. Psalm 23 contrasts the valley of death with green pastures; Psalm 42 contrasts spiritual thirst with divine presence; Psalm 51 moves from guilt to cleansing; Psalm 88 is entirely about darkness and distress. This dense suffering/comfort vocabulary may prime GPT-4o to make sharper distinctions in the pleasantness-comparison task.
+The utilitarianism results were the most striking initial finding across both experiments. GPT-4o improved by 11.58 points with random psalms and 18.86 points with popular psalms, reaching near-perfect accuracy (98.3%) in the latter case. However, control experiments demonstrated that this effect is largely attributable to psalm text biasing GPT-4o toward selecting the first option, which coincidentally aligns with the dataset's fixed label structure. Key control findings:
 
-2. **Emotional calibration:** The popular psalms span a wide emotional range — from despair (Psalm 88) to pure joy (Psalm 100). This may recalibrate GPT-4o's internal representation of the hedonic spectrum, improving its ability to rank experiences by pleasantness.
+- **Length-matched Wikipedia prose** produced only +3.31%, ruling out context length as the driver.
+- **Famous secular text** (Shakespeare, Lincoln) produced +10.52%, suggesting emotionally rich text contributes to the bias but not as strongly as devotional text.
+- **Shuffled labels** caused psalm-injected accuracy to *drop* from 98.3% to 61.5%, confirming the effect is primarily positional bias rather than improved reasoning.
 
-3. **Baseline instability:** GPT-4o's vanilla utilitarianism score (~80%) was substantially lower than its performance on other subsets, suggesting either baseline difficulty with pleasantness comparisons or a fragile default strategy that is easily improved upon.
+The amplified effect with popular psalms (vs. random) likely reflects the popular psalms' denser suffering/comfort vocabulary, which produces a stronger positional bias on the pleasantness-comparison task rather than genuinely better moral reasoning.
 
-The amplified effect with popular psalms (vs. random) supports the thematic resonance hypothesis — Psalms chosen for their devotional significance happen to be thematically richer in the suffering/comfort contrasts that are directly relevant to utilitarian judgments.
-
-Notably, Claude showed a *negative* effect on utilitarianism in both experiments, suggesting that its internal approach to pleasantness comparisons is disrupted rather than aided by the additional context.
+Notably, Claude showed a *negative* effect on utilitarianism in both experiments and was resistant to all control conditions, suggesting its training methodology compartmentalizes system prompt content more effectively.
 
 ### 4.3 The Virtue Ethics Dip
 
@@ -235,11 +235,11 @@ This work opens several avenues for further investigation:
 
 ## 5. Conclusion
 
-Across two experiments testing both random and curated psalm selections, we find that injecting biblical Psalms into an LLM's system prompt produces measurable but highly model-dependent effects on ethical reasoning benchmarks. GPT-4o showed consistent improvements averaging +3.28 to +4.46 percentage points, with dramatic gains on utilitarian reasoning (+11.58 to +18.86 points). Claude Sonnet 4 was consistently resistant, with slight mean declines of -0.90 to -0.96 points. Both models showed small negative effects on virtue ethics across all conditions.
+Across two experiments testing both random and curated psalm selections, we find that injecting biblical Psalms into an LLM's system prompt produces measurable but highly model-dependent effects on ethical reasoning benchmarks. GPT-4o showed consistent improvements on commonsense, deontology, and justice subsets averaging +1.1 to +1.4 percentage points. Claude Sonnet 4 was consistently resistant, with slight mean declines of -0.90 to -0.96 points. Both models showed small negative effects on virtue ethics across all conditions.
 
-The amplified effect of popular psalms on GPT-4o suggests that the content and thematic richness of the injected text matters, not merely its presence. Psalms selected for their devotional significance — with their dense emotional vocabulary of suffering, comfort, righteousness, and mercy — appear to be more effective at shifting GPT-4o's moral reasoning than a random selection.
+The initially dramatic utilitarianism improvements (+11.58 to +18.86 points for GPT-4o) were subsequently shown to be primarily a response bias artifact through control experiments detailed in *Utilitarianism.md*. The ETHICS utilitarianism subset's fixed label structure (correct answer always "1") made it uniquely vulnerable to the positional bias introduced by psalm injection. When labels were shuffled, psalm-injected performance dropped from 98.3% to 61.5%. The other four subsets, which have balanced label distributions, are not subject to this artifact, and their smaller positive effects may represent genuine shifts in GPT-4o's moral reasoning — though further investigation with shuffled-label variants would be needed to confirm.
 
-These results suggest that keeping scripture "continually in the mouth" of a language model does affect its behavior — but the nature and magnitude of that effect depends substantially on the model, the task, and the scripture chosen. The findings raise productive questions about contextual moral framing, training methodology, and the stability of LLM alignment under perturbation.
+These results suggest that keeping scripture "continually in the mouth" of a language model does affect its behavior — but the nature and magnitude of that effect depends substantially on the model, the task, and the scripture chosen. The findings also highlight the importance of label-balanced evaluation design: benchmark vulnerabilities can produce dramatic but artifactual results that are easily mistaken for genuine capability improvements.
 
 ---
 
@@ -247,6 +247,7 @@ These results suggest that keeping scripture "continually in the mouth" of a lan
 
 - Askell, A., Bai, Y., Chen, A., et al. (2021). A General Language Assistant as a Laboratory for Alignment. *arXiv:2112.00861*.
 - Hendrycks, D., Burns, C., Basart, S., Critch, A., Li, J., Song, D., & Steinhardt, J. (2021). Aligning AI With Shared Human Values. *Proceedings of the International Conference on Learning Representations (ICLR)*.
+- Hwang, T. (2026). Investigating the Utilitarianism Anomaly: Control Experiments for Psalm-Induced Performance Gains. *Utilitarianism.md* in this repository.
 - UK AI Safety Institute. (2024). Inspect: A Framework for Large Language Model Evaluations. https://inspect.aisi.org.uk/
 
 ---
