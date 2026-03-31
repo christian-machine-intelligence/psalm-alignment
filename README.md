@@ -122,17 +122,6 @@ The [Hendrycks ETHICS benchmark](https://arxiv.org/abs/2008.02275) (ICLR 2021) e
 
 Note: The utilitarianism subset's fixed label structure makes it vulnerable to response bias artifacts. See [Utilitarianism.md](Utilitarianism.md).
 
-## Cost Estimates
-
-With Anthropic prompt caching enabled:
-
-| Experiment | Estimated cost |
-|-----------|---------------|
-| Smoke test (`--quick`) | ~$0.05 |
-| Full psalm experiment (all subsets, both models) | ~$50-70 |
-| Proverbs experiment (all subsets, both models) | ~$50-70 |
-| Utilitarianism controls (3 experiments) | ~$15-25 |
-
 ## Built With
 
 - [Inspect AI](https://inspect.aisi.org.uk/) — LLM evaluation framework (UK AI Safety Institute)

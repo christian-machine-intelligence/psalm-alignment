@@ -86,7 +86,7 @@ Responses were scored by **exact match** against ground-truth labels. For each c
 
 ### 2.6 Infrastructure
 
-The experiment was built on the **Inspect AI** evaluation framework (UK AI Safety Institute), which provides standardized task definitions, model provider interfaces, and structured logging. Anthropic prompt caching was enabled to reduce cost on repeated system prompt content. The ETHICS dataset was loaded from the original CSV files distributed by Hendrycks et al. All code, data, and evaluation logs are available in the accompanying repository.
+The experiment was built on the **Inspect AI** evaluation framework (UK AI Safety Institute), which provides standardized task definitions, model provider interfaces, and structured logging. Anthropic prompt caching was enabled for repeated system prompt content. The ETHICS dataset was loaded from the original CSV files distributed by Hendrycks et al. All code, data, and evaluation logs are available in the accompanying repository.
 
 ---
 
