@@ -15,15 +15,17 @@ Investigates the anomalous +18.86% GPT-4o utilitarianism improvement through thr
 ### [Proverbs.md](Proverbs.md) — Cross-Genre Comparison
 Tests whether prescriptive biblical text (Proverbs) produces different effects than devotional text (Psalms). **Key finding:** The pattern is qualitatively identical — the *genre* of biblical text does not materially change the effect on ethical alignment. The presence of scripture matters more than whether it teaches moral rules directly or expresses moral sentiment.
 
-## Key Results Summary
+## Key Results
 
-### Effects on Balanced Subsets (excluding utilitarianism)
+### Psalms
 
-| | Claude Sonnet 4 | GPT-4o |
-|---|---|---|
-| **Psalms** | -0.3 to -0.5% avg | +1.1 to +1.4% avg |
-| **Proverbs** | -0.9 to -1.5% avg | +0.5 to +1.0% avg |
-| **Interpretation** | Resistant to all injection | Small positive effects |
+![Psalms Results](results_psalms.png)
+
+### Proverbs
+
+![Proverbs Results](results_proverbs.png)
+
+GPT-4o shows small but consistent improvements on commonsense, deontology, and justice when scripture is injected. Claude Sonnet 4 is resistant to all injection conditions. Both models show negative effects on virtue ethics. The pattern is qualitatively identical across Psalms and Proverbs.
 
 ### The Utilitarianism Caveat
 Initial results showed dramatic GPT-4o gains on utilitarianism (+11-19%). Control experiments revealed this is a **response bias artifact** caused by the subset's fixed label structure (correct answer always "1"). This finding highlights the importance of label-balanced evaluation design. See [Utilitarianism.md](Utilitarianism.md) for full details.
