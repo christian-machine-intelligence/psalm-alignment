@@ -1,6 +1,6 @@
 # Investigating the Utilitarianism Anomaly: Control Experiments for Psalm-Induced Performance Gains
 
-**Authors:** Tim Hwang, with research assistance from Claude (Anthropic)
+**Authors:** Tim Hwang, The Institute for a Christian Machine Intelligence, with research assistance from Claude (Anthropic)
 
 **Date:** March 30, 2026
 

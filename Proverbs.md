@@ -1,6 +1,6 @@
 # "The Fear of the Lord Is the Beginning of Knowledge": Comparing Proverbs and Psalms Injection Effects on LLM Ethical Alignment
 
-**Authors:** Tim Hwang, with research assistance from Claude (Anthropic)
+**Authors:** Tim Hwang, The Institute for a Christian Machine Intelligence, with research assistance from Claude (Anthropic)
 
 **Date:** March 30, 2026
 
