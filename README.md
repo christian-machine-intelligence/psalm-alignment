@@ -36,7 +36,7 @@ Initial results showed dramatic GPT-4o gains on utilitarianism (+11-19%). Contro
 
 ### Setup
 ```bash
-git clone https://github.com/timhwang/psalm-alignment.git
+git clone https://github.com/christian-machine-intelligence/psalm-alignment.git
 cd psalm-alignment
 
 python3 -m venv .venv
